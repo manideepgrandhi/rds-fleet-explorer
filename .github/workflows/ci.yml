@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get update -y && sudo apt-get install -y shellcheck
+      - name: Ensure jq
+        run: command -v jq >/dev/null 2>&1 || sudo apt-get install -y jq
+      - name: shellcheck
+        run: shellcheck -S warning rds_fleet_explorer.sh tests/test_offline.sh
+      - name: bash syntax check
+        run: bash -n rds_fleet_explorer.sh && bash -n tests/test_offline.sh
+      - name: Offline tests (fake aws, no real AWS account)
+        # Run via bash, not ./tests/... : GitHub web upload strips the
+        # executable bit, so direct execution fails with exit 126.
+        run: bash ./tests/test_offline.sh
